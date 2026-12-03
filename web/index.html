@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Suite de Métodos Numéricos</title>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #5c6573;
+      --paper: #f3eee4;
+      --card: #fffcf6;
+      --line: #d9d0c0;
+      --teal: #0b6b56;
+      --teal-dark: #085445;
+      --teal-soft: #eaf4f0;
+      --warn: #8a4b12;
+      --ok: #0b6b56;
+      --accent: #b85d19;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #e1f1eb 0%, transparent 55%),
+        radial-gradient(900px 420px at 95% 0%, #f5ead8 0%, transparent 50%),
+        var(--paper);
+      min-height: 100vh;
+    }
+    header {
+      padding: 2.2rem 1.4rem 1rem;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    header p.kicker {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      color: var(--teal);
+      margin: 0 0 0.4rem;
+      font-weight: 700;
+    }
+    h1 {
+      font-family: Georgia, "Iowan Old Style", serif;
+      font-weight: 600;
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      margin: 0 0 0.45rem;
+    }
+    .lead { color: var(--muted); margin: 0; max-width: 48rem; line-height: 1.5; font-size: 0.96rem; }
+    main { max-width: 1140px; margin: 0 auto 3rem; padding: 0 1.4rem; }
+
+    .tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin: 1.1rem 0 1rem;
+    }
+    .tabs button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 0.58rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .tabs button:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+    .tabs button.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 107, 86, 0.22);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.3rem;
+      box-shadow: 0 10px 30px rgba(28, 36, 48, 0.06);
+    }
+    .panel.active { display: block; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #ebe3d5;
+    }
+    .panel-head h2 {
+      font-family: Georgia, serif;
+      font-size: 1.18rem;
+      margin: 0;
+      font-weight: 600;
+    }
+    .panel-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.95rem;
+      align-items: center;
+    }
+    .presets .preset-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 0.2rem;
+    }
+    .preset-btn {
+      background: #f6f1e7;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .preset-btn:hover {
+      background: var(--teal-soft);
+      border-color: #9ec9bc;
+      color: var(--teal-dark);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem 1rem;
+    }
+    label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    label.wide { grid-column: 1 / -1; }
+    input {
+      font: inherit;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.56rem 0.75rem;
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(11, 107, 86, 0.12);
+    }
+    .actions { grid-column: 1 / -1; display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    button.run, button.ghost {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.68rem 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.run { background: var(--teal); color: #fff; }
+    button.run:hover { background: var(--teal-dark); }
+    button.ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 0.84rem; padding: 0.5rem 0.85rem; }
+    button.ghost:hover { border-color: var(--teal); color: var(--teal-dark); background: var(--teal-soft); }
+
+    #salida { margin-top: 1.3rem; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .toolbar-group { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+    .meta, .aviso, .okbox {
+      border-radius: 12px;
+      padding: 0.88rem 1rem;
+      margin-bottom: 0.8rem;
+      line-height: 1.5;
+    }
+    .meta { background: #eef6f2; border: 1px solid #cfe3db; }
+    .aviso { background: #fff4e8; border: 1px solid #efd3b3; color: var(--warn); }
+    .okbox { background: #e8f6ef; border: 1px solid #b7decc; color: var(--ok); font-weight: 700; }
+    .error { color: #9b1c1c; background: #fdecec; border: 1px solid #f3c4c4; padding: 0.85rem 1rem; border-radius: 12px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin: 0.9rem 0 1.1rem;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      box-shadow: 0 4px 14px rgba(28, 36, 48, 0.04);
+    }
+    .kpi .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .kpi .kpi-value {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .kpi.highlight {
+      background: #eef6f2;
+      border-color: #bfe0d3;
+    }
+    .kpi.highlight .kpi-value { color: var(--teal-dark); }
+
+    .grafica-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      margin: 1rem 0;
+    }
+    .grafica-card h3 {
+      font-size: 0.8rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.6rem;
+      font-weight: 700;
+    }
+    .grafica-card svg {
+      width: 100%;
+      max-height: 280px;
+      display: block;
+      background: #fff;
+      border: 1px solid #ebe3d5;
+      border-radius: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .raiz {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      margin: 0.2rem 0 0.8rem;
+    }
+    .tabla-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+    th, td { padding: 0.56rem 0.72rem; text-align: right; border-bottom: 1px solid #ebe3d5; }
+    th { text-align: center; background: #f7f1e6; font-size: 0.77rem; letter-spacing: 0.03em; color: var(--ink); }
+    td:first-child, th:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    tr.best-row td { background: #edf7f2; font-weight: 700; color: var(--teal-dark); }
+    td.diag-cell { background: #e6f4ee; font-weight: 700; color: var(--teal-dark); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #f0ece2;
+      color: var(--ink);
+    }
+    .badge.ok { background: #dff2ea; color: var(--teal-dark); }
+
+    .paso-a-paso, .bloque-tabla { margin: 1.2rem 0; }
+    .paso-a-paso > h3, .bloque-tabla > h3, .resumen-tabla > h3 {
+      font-size: 0.82rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin: 0 0 0.7rem;
+      font-weight: 700;
+    }
+    .iteracion-bloque {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 0.6rem;
+      overflow: hidden;
+      background: #fff;
+    }
+    .iteracion-header {
+      background: #f0f7f4;
+      border-bottom: 1px solid transparent;
+      padding: 0.55rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--teal-dark);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .iteracion-bloque.open .iteracion-header { border-bottom-color: var(--line); }
+    .iteracion-header .chevron { transition: transform 0.2s; font-style: normal; }
+    .iteracion-bloque.open .iteracion-header .chevron { transform: rotate(180deg); }
+    .iteracion-body { padding: 0.75rem 1rem; display: none; }
+    .iteracion-bloque.open .iteracion-body { display: block; }
+    .iteracion-body ol, .iteracion-body ul {
+      margin: 0;
+      padding-left: 1.4rem;
+      line-height: 1.85;
+      font-size: 0.92rem;
+    }
+    .resumen-tabla { margin-top: 1.4rem; }
+    .resumen-tabla > h3 { color: var(--muted); }
+
+    #latex-box {
+      display: none;
+      margin: 1rem 0;
+      background: #1a212b;
+      color: #e6edf3;
+      border-radius: 14px;
+      padding: 1rem;
+      border: 1px solid #2e3948;
+    }
+    #latex-box.visible { display: block; }
+    .latex-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      font-size: 0.82rem;
+      color: #9fb1c6;
+    }
+    #latex-code {
+      margin: 0;
+      max-height: 340px;
+      overflow: auto;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.83rem;
+      padding: 0 1.4rem 2.4rem;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    /* Notebook-style math steps */
+    .pasos-cuaderno {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .paso-linea {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      padding: 0.5rem 0.7rem;
+      background: #faf8f4;
+      border-radius: 8px;
+      border-left: 3px solid #0b6b56;
+    }
+    .paso-num {
+      font-weight: 700;
+      color: #0b6b56;
+      min-width: 1.5rem;
+      flex-shrink: 0;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+    }
+    .paso-contenido {
+      flex: 1;
+    }
+    .paso-contenido .katex {
+      font-size: 1.08em;
+    }
+    /* Make the KPI values look more mathematical */
+    .kpi-value .katex {
+      font-size: 1.1em;
+    }
+    /* Make the meta box formulas look nice */
+    .meta .katex {
+      font-size: 1.05em;
+    }
+    /* Style for "resultado final" boxes */
+    .resultado-final {
+      background: linear-gradient(135deg, #e8f6ef, #f0faf5);
+      border: 2px solid #0b6b56;
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .resultado-final .resultado-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #5c6573;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .resultado-final .resultado-valor {
+      font-family: Georgia, serif;
+      font-size: 1.5rem;
+      color: #085445;
+      font-weight: 600;
+    }
+
+    /* Handwritten-style section markers */
+    .seccion-titulo {
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+      color: #0b6b56;
+      font-weight: 600;
+      margin: 1.2rem 0 0.5rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 2px solid #d9e8e1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .seccion-titulo::before {
+      content: "✎";
+      font-size: 1.1rem;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <header>
+    <p class="kicker">Suite local · Métodos numéricos · PyLaTeX</p>
+    <h1>Calculadora paso a paso</h1>
+    <p class="lead">
+      Resuelve ecuaciones no lineales, polinomios, diferenciación numérica e integración numérica con procedimiento detallado, gráficas interactivas y exportación a LaTeX.
+    </p>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="active" data-tab="punto_fijo">1. Punto fijo</button>
+      <button data-tab="newton">2. Newton-Raphson</button>
+      <button data-tab="bairstow">3. Bairstow</button>
+      <button data-tab="diferenciacion">4. Diferenciación numérica</button>
+      <button data-tab="integracion">5. Integración numérica</button>
+    </div>
+
+    <section class="panel active" id="panel-punto_fijo">
+      <div class="panel-head">
+        <h2>Método Iterativo Secuencial (Punto Fijo)</h2>
+        <span>Sintaxis: exp(-x), sin(x), cos(x), ln(x), x^2</span>
+      </div>
+      <form id="form-punto_fijo">
+        <label class="wide">f(x) = 0
+          <input name="expr_f" value="exp(-x) - x" />
+        </label>
+        <label class="wide">g(x) (despeje x = g(x))
+          <input name="expr_g" value="exp(-x)" />
+        </label>
+        <label>x₀ <input name="x0" value="0" /></label>
+        <label>Tolerancia (%) <input name="tol" value="0.01" /></label>
+        <label>Máx. iteraciones <input name="max_iter" value="50" /></label>
+        <div class="actions">
+          <button class="run" type="submit">Calcular</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-newton">
+      <div class="panel-head">
+        <h2>Método de Newton-Raphson</h2>
+        <span>Derivada analítica opcional o cálculo numérico automático</span>
+      </div>
+      <form id="form-newton">
+        <label class="wide">f(x)
+          <input name="expr_f" value="exp(-x) - x" />
+        </label>
+        <label class="wide">f'(x) (vacío = derivada numérica central)
+          <input name="expr_df" value="-exp(-x) - 1" />
+        </label>
+        <label>x₀ <input name="x0" value="0" /></label>
+        <label>Tolerancia (%) <input name="tol" value="0.0001" /></label>
+        <label>Máx. iteraciones <input name="max_iter" value="50" /></label>
+        <div class="actions">
+          <button class="run" type="submit">Calcular</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-bairstow">
+      <div class="panel-head">
+        <h2>Método de Bairstow</h2>
+        <span>Extrae factores cuadráticos y raíces reales o complejas</span>
+      </div>
+      <form id="form-bairstow">
+        <label class="wide">Coeficientes de mayor a menor grado (espacios o comas)
+          <input name="coefs" value="1 -3.5 2.75 2.125 -3.875 1.25" />
+        </label>
+        <label>r₀ <input name="r0" value="-1" /></label>
+        <label>s₀ <input name="s0" value="-1" /></label>
+        <label>Tolerancia (%) <input name="tol" value="0.01" /></label>
+        <label>Máx. iteraciones <input name="max_iter" value="100" /></label>
+        <div class="actions">
+          <button class="run" type="submit">Calcular</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-diferenciacion">
+      <div class="panel-head">
+        <h2>Diferenciación Numérica</h2>
+        <span>Diferencias finitas de 2 puntos, 3 puntos y 5 puntos</span>
+      </div>
+      <div class="presets">
+        <span class="preset-label">Ejemplos:</span>
+        <button type="button" class="preset-btn" onclick="cargarPresetDif('x * exp(x)', '2', '0.1')">x·eˣ (x₀=2, h=0.1)</button>
+        <button type="button" class="preset-btn" onclick="cargarPresetDif('sin(x)', '1', '0.05')">sin(x) (x₀=1, h=0.05)</button>
+        <button type="button" class="preset-btn" onclick="cargarPresetDif('-0.1*x^4 - 0.15*x^3 - 0.5*x^2 - 0.25*x + 1.2', '0.5', '0.25')">Polinomio (x₀=0.5, h=0.25)</button>
+      </div>
+      <form id="form-diferenciacion">
+        <label class="wide">Función f(x)
+          <input name="expr_f" value="x * exp(x)" />
+        </label>
+        <label>Punto de evaluación x₀ <input name="x0" value="2" /></label>
+        <label>Tamaño de paso h (h &gt; 0) <input name="h" value="0.1" /></label>
+        <div class="actions">
+          <button class="run" type="submit">Calcular derivadas</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-integracion">
+      <div class="panel-head">
+        <h2>Integración Numérica</h2>
+        <span>Trapecio, Simpson 1/3 y 3/8, Romberg y Cuadratura Gaussiana</span>
+      </div>
+      <div class="presets">
+        <span class="preset-label">Ejemplos:</span>
+        <button type="button" class="preset-btn" onclick="cargarPresetInt('exp(-x^2)', '0', '1', '4', '6', '4')">e^(-x²) en [0, 1]</button>
+        <button type="button" class="preset-btn" onclick="cargarPresetInt('0.2 + 25*x - 200*x^2 + 675*x^3 - 900*x^4 + 400*x^5', '0', '0.8', '4', '6', '4')">Chapra [0, 0.8]</button>
+        <button type="button" class="preset-btn" onclick="cargarPresetInt('1 / (1 + x^2)', '0', '1', '6', '6', '4')">1/(1+x²) en [0, 1]</button>
+      </div>
+      <form id="form-integracion">
+        <label class="wide">Función a integrar f(x)
+          <input name="expr_f" value="exp(-x^2)" />
+        </label>
+        <label>Límite inferior a <input name="a" value="0" /></label>
+        <label>Límite superior b <input name="b" value="1" /></label>
+        <label>Subintervalos Trapecio (n) <input name="n_trap" value="4" /></label>
+        <label>Subintervalos Simpson (n) <input name="n_simp" value="6" /></label>
+        <label>Niveles Romberg (k) <input name="niveles_romberg" value="4" /></label>
+        <div class="actions">
+          <button class="run" type="submit">Calcular integral</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="salida"></div>
+  </main>
+
+  <footer>Realizado por Freddy Eduardo Riscanevo y Jean Pierre Diaz · Exportación LaTeX con PyLaTeX</footer>
+
+  <script>
+    const tabs = document.querySelectorAll(".tabs button");
+    const panels = document.querySelectorAll(".panel");
+    const salida = document.getElementById("salida");
+    let ultimoResultado = null;
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabs.forEach((b) => b.classList.remove("active"));
+        panels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        salida.innerHTML = "";
+        ultimoResultado = null;
+      });
+    });
+
+    function cargarPresetDif(expr, x0, h) {
+      const f = document.getElementById("form-diferenciacion");
+      f.expr_f.value = expr;
+      f.x0.value = x0;
+      f.h.value = h;
+    }
+
+    function cargarPresetInt(expr, a, b, nTrap, nSimp, niv) {
+      const f = document.getElementById("form-integracion");
+      f.expr_f.value = expr;
+      f.a.value = a;
+      f.b.value = b;
+      f.n_trap.value = nTrap;
+      f.n_simp.value = nSimp;
+      f.niveles_romberg.value = niv;
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function num(v) {
+      if (typeof v !== "number" || !Number.isFinite(v)) return v;
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-4 || a >= 1e6)) return v.toExponential(4);
+      return v.toFixed(8).replace(/0+$/, "").replace(/\.$/, "") || "0";
+    }
+
+    function tabla(columnas, filas, opts = {}) {
+      if (!filas || !filas.length) return "";
+      const bestIdx = opts.bestIdx ?? -1;
+      const head = columnas.map((c) => `<th>${c}</th>`).join("");
+      const body = filas.map((row, rIdx) => {
+        const cls = rIdx === bestIdx ? ' class="best-row"' : "";
+        return `<tr${cls}>` + row.map((c, i) => `<td>${i === 0 ? esc(c) : num(c)}</td>`).join("") + "</tr>";
+      }).join("");
+      return `<div class="tabla-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    function renderBloques(lista, openFirst = true) {
+      return lista.map((item, idx) => `
+        <div class="iteracion-bloque ${openFirst && idx === 0 ? "open" : ""}">
+          <div class="iteracion-header" onclick="toggleIter(this)">
+            <span>${item.titulo}</span>
+            <em class="chevron">▾</em>
+          </div>
+          <div class="iteracion-body">
+            <div class="pasos-cuaderno">${(item.pasos || []).map((p, si) => `<div class="paso-linea"><span class="paso-num">${si + 1}.</span><span class="paso-contenido">${p}</span></div>`).join("")}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderGrafica(g) {
+      if (!g) return "";
+      const W = 720, H = 250, P = 34;
+
+      if (g.tipo === "complejo" && g.raices && g.raices.length) {
+        const res = g.raices.map((r) => r.re);
+        const ims = g.raices.map((r) => r.im);
+        const maxAbs = Math.max(1.5, ...res.map(Math.abs), ...ims.map(Math.abs)) * 1.25;
+        const sx = (x) => P + ((x + maxAbs) / (2 * maxAbs)) * (W - 2 * P);
+        const sy = (y) => H - P - ((y + maxAbs) / (2 * maxAbs)) * (H - 2 * P);
+        const cx = sx(0), cy = sy(0);
+        const pts = g.raices.map((r) => `
+          <circle cx="${sx(r.re).toFixed(1)}" cy="${sy(r.im).toFixed(1)}" r="5.5" fill="#0b6b56" stroke="#fff" stroke-width="1.8" />
+          <text x="${(sx(r.re) + 8).toFixed(1)}" y="${(sy(r.im) - 6).toFixed(1)}" font-size="11" fill="#1c2430" font-weight="600">${esc(r.label)}</text>
+        `).join("");
+        return `
+          <div class="grafica-card">
+            <h3>Plano complejo de raíces</h3>
+            <svg viewBox="0 0 ${W} ${H}">
+              <line x1="${P}" y1="${cy}" x2="${W - P}" y2="${cy}" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="${cx}" y1="${P}" x2="${cx}" y2="${H - P}" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="${W - P - 28}" y="${cy - 6}" font-size="11" fill="#5c6573">Re(x)</text>
+              <text x="${cx + 6}" y="${P + 12}" font-size="11" fill="#5c6573">Im(x)</text>
+              ${pts}
+            </svg>
+          </div>`;
+      }
+
+      const curva = g.curva || [];
+      if (curva.length < 2) return "";
+      const xs = curva.map((p) => p[0]);
+      const ys = curva.map((p) => p[1]);
+      let xMin = Math.min(...xs), xMax = Math.max(...xs);
+      let yMin = Math.min(...ys, 0), yMax = Math.max(...ys, 0);
+      if (Math.abs(yMax - yMin) < 1e-9) { yMin -= 1; yMax += 1; }
+      const yPad = (yMax - yMin) * 0.12;
+      yMin -= yPad; yMax += yPad;
+
+      const sx = (x) => P + ((x - xMin) / (xMax - xMin || 1)) * (W - 2 * P);
+      const sy = (y) => H - P - ((y - yMin) / (yMax - yMin || 1)) * (H - 2 * P);
+      const pathD = curva.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+      const yZero = sy(0);
+
+      let extra = "";
+      let titulo = "Gráfica de f(x)";
+
+      if (g.tipo === "funcion") {
+        titulo = "Comportamiento de f(x) y aproximación de la raíz";
+        if (g.iterados) {
+          extra += g.iterados.slice(0, 12).map((it) =>
+            `<circle cx="${sx(it.x).toFixed(1)}" cy="${sy(it.y).toFixed(1)}" r="3.5" fill="#b85d19" opacity="0.75" />`
+          ).join("");
+        }
+        if (typeof g.raiz === "number" && Number.isFinite(g.raiz)) {
+          const rx = sx(g.raiz);
+          extra += `<line x1="${rx.toFixed(1)}" y1="${P}" x2="${rx.toFixed(1)}" y2="${H - P}" stroke="#0b6b56" stroke-dasharray="4 4" />`;
+          extra += `<circle cx="${rx.toFixed(1)}" cy="${yZero.toFixed(1)}" r="5.5" fill="#0b6b56" stroke="#fff" stroke-width="1.8" />`;
+        }
+      } else if (g.tipo === "diferenciacion") {
+        titulo = "Función f(x), malla de puntos y recta tangente en x₀";
+        const span = Math.max(g.h * 2.5, (xMax - xMin) * 0.28);
+        const tx1 = g.x0 - span, tx2 = g.x0 + span;
+        const ty1 = g.fx0 + g.pendiente * (tx1 - g.x0);
+        const ty2 = g.fx0 + g.pendiente * (tx2 - g.x0);
+        extra += `<line x1="${sx(tx1).toFixed(1)}" y1="${sy(ty1).toFixed(1)}" x2="${sx(tx2).toFixed(1)}" y2="${sy(ty2).toFixed(1)}" stroke="#b85d19" stroke-width="2" stroke-dasharray="6 4" />`;
+        extra += (g.malla || []).map((pt) =>
+          `<circle cx="${sx(pt[0]).toFixed(1)}" cy="${sy(pt[1]).toFixed(1)}" r="3.2" fill="#5c6573" />`
+        ).join("");
+        extra += `<circle cx="${sx(g.x0).toFixed(1)}" cy="${sy(g.fx0).toFixed(1)}" r="6" fill="#0b6b56" stroke="#fff" stroke-width="1.8" />`;
+      } else if (g.tipo === "integracion") {
+        titulo = "Área bajo la curva f(x) en [a, b], trapecios y nodos de Gauss";
+        const lo = Math.min(g.a, g.b), hi = Math.max(g.a, g.b);
+        const dentro = curva.filter((p) => p[0] >= lo - 1e-9 && p[0] <= hi + 1e-9);
+        if (dentro.length >= 2) {
+          const areaD = `M${sx(dentro[0][0]).toFixed(1)},${yZero.toFixed(1)} ` +
+            dentro.map((p) => `L${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ") +
+            ` L${sx(dentro[dentro.length - 1][0]).toFixed(1)},${yZero.toFixed(1)} Z`;
+          extra += `<path d="${areaD}" fill="rgba(11, 107, 86, 0.16)" />`;
+        }
+        if (g.nodos_trap && g.nodos_trap.length >= 2) {
+          for (let i = 0; i < g.nodos_trap.length - 1; i++) {
+            const p1 = g.nodos_trap[i], p2 = g.nodos_trap[i + 1];
+            extra += `<line x1="${sx(p1[0]).toFixed(1)}" y1="${sy(p1[1]).toFixed(1)}" x2="${sx(p2[0]).toFixed(1)}" y2="${sy(p2[1]).toFixed(1)}" stroke="#b85d19" stroke-width="1.4" stroke-dasharray="3 3" />`;
+          }
+        }
+        if (g.nodos_gauss3) {
+          extra += g.nodos_gauss3.map((pt) =>
+            `<circle cx="${sx(pt[0]).toFixed(1)}" cy="${sy(pt[1]).toFixed(1)}" r="4.8" fill="#b85d19" stroke="#fff" stroke-width="1.5" />`
+          ).join("");
+        }
+      }
+
+      return `
+        <div class="grafica-card">
+          <h3>${titulo}</h3>
+          <svg viewBox="0 0 ${W} ${H}">
+            <line x1="${P}" y1="${yZero.toFixed(1)}" x2="${W - P}" y2="${yZero.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2" />
+            <path d="${pathD}" fill="none" stroke="#0b6b56" stroke-width="2.4" />
+            ${extra}
+            <text x="${P}" y="${H - 10}" font-size="11" fill="#5c6573">${num(xMin)}</text>
+            <text x="${W - P - 36}" y="${H - 10}" font-size="11" fill="#5c6573">${num(xMax)}</text>
+          </svg>
+        </div>`;
+    }
+
+    function renderToolbar() {
+      return `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="ghost" onclick="toggleTodos(true)">Expandir todo</button>
+            <button type="button" class="ghost" onclick="toggleTodos(false)">Contraer todo</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="ghost" onclick="exportarLatex(false)">Ver código LaTeX (PyLaTeX)</button>
+            <button type="button" class="run" style="padding:0.5rem 0.9rem;font-size:0.84rem" onclick="exportarLatex(true)">Descargar .tex (PyLaTeX)</button>
+          </div>
+        </div>
+        <div id="latex-box">
+          <div class="latex-bar">
+            <span>Documento LaTeX generado por PyLaTeX</span>
+            <button type="button" class="ghost" style="padding:0.28rem 0.65rem;font-size:0.78rem" onclick="copiarLatex()">Copiar</button>
+          </div>
+          <pre id="latex-code"></pre>
+        </div>
+      `;
+    }
+
+    function pintar(res) {
+      ultimoResultado = res;
+      salida.innerHTML = "";
+      let html = renderToolbar();
+
+      html += `<div class="meta"><strong>${esc(res.titulo)}</strong><br>`;
+      if (res.latex_expr) {
+        html += `<div style="margin:0.5rem 0;font-size:1.1rem">$${res.latex_expr}$</div>`;
+      } else {
+        if (res.expr_f) html += `<div style="margin:0.3rem 0">$f(x) = ${res.latex_f || esc(res.expr_f)}$</div>`;
+        if (res.expr_g) html += `<div style="margin:0.3rem 0">$g(x) = ${res.latex_g || esc(res.expr_g)}$</div>`;
+        if (res.expr_df) html += `<div style="margin:0.3rem 0">$f'(x) = ${res.latex_df || esc(res.expr_df)}$</div>`;
+        if (res.polinomio) html += `<div style="margin:0.3rem 0">$P(x) = ${res.latex_p || esc(res.polinomio)}$</div>`;
+      }
+      if (res.metodo === "diferenciacion") html += `$x_0 = ${num(res.x0)}$ &nbsp;·&nbsp; paso $h = ${num(res.h)}$<br>`;
+      if (res.metodo === "integracion") html += `Intervalo $[${num(res.a)},\\, ${num(res.b)}]$ &nbsp;·&nbsp; $n_{\\text{trap}} = ${res.n_trap}$ &nbsp;·&nbsp; $n_{\\text{simp}} = ${res.n_simp}$ &nbsp;·&nbsp; Romberg $k = ${res.niveles_romberg}$<br>`;
+      if (res.diagnostico) html += res.diagnostico.mensaje + "<br>";
+      html += "</div>";
+
+      // Tarjetas KPI resumen
+      if (res.metodo === "punto_fijo" || res.metodo === "newton") {
+        html += `<div class="kpi-grid">
+          <div class="kpi highlight"><div class="kpi-label">Raíz aproximada</div><div class="kpi-value">${res.raiz != null ? num(res.raiz) : "—"}</div></div>
+          <div class="kpi"><div class="kpi-label">Error relativo final</div><div class="kpi-value">${res.error_final != null ? num(res.error_final) + "%" : "—"}</div></div>
+          <div class="kpi"><div class="kpi-label">Estado</div><div class="kpi-value">${res.convergencia ? "Convergencia alcanzada" : "Sin convergencia plena"}</div></div>
+        </div>`;
+        if (res.raiz != null) {
+          html += `<div class="resultado-final"><div class="resultado-label">Resultado Final</div><div class="resultado-valor">$x \\approx ${num(res.raiz)}$ &nbsp; con error de $${num(res.error_final)}\\%$</div></div>`;
+        }
+      } else if (res.metodo === "bairstow") {
+        html += `<div class="kpi-grid">
+          <div class="kpi highlight"><div class="kpi-label">Raíces encontradas</div><div class="kpi-value">${res.raices.length}</div></div>
+          <div class="kpi"><div class="kpi-label">Grado del polinomio</div><div class="kpi-value">n = ${res.grado}</div></div>
+          <div class="kpi"><div class="kpi-label">Etapas</div><div class="kpi-value">${res.etapas.length}</div></div>
+        </div>`;
+        html += `<div class="okbox">Raíces: ` + res.raices.map((r, i) => `x<sub>${i + 1}</sub> = ${esc(r)}`).join(" &nbsp;|&nbsp; ") + `</div>`;
+        html += `<div class="resultado-final"><div class="resultado-label">Raíces del Polinomio</div><div class="resultado-valor" style="font-size:1.15rem">`;
+        html += res.raices.map((r, i) => {
+          const clean = String(r).replace(/\s*\((Real|Compleja)\)\s*$/, "");
+          const tag = String(r).match(/\((Real|Compleja)\)/)?.[1] || "";
+          return `$x_{${i+1}} = ${esc(clean)}$` + (tag ? ` <span class="badge">${tag}</span>` : "");
+        }).join(' &nbsp;·&nbsp; ');
+        html += `</div></div>`;
+      } else if (res.metodo === "diferenciacion") {
+        html += `<div class="kpi-grid">
+          <div class="kpi highlight"><div class="kpi-label">Referencia exacta f'(x₀)</div><div class="kpi-value">${num(res.exacta)}</div></div>
+          <div class="kpi"><div class="kpi-label">Mejor aproximación</div><div class="kpi-value">${num(res.mejor.valor)}</div></div>
+          <div class="kpi"><div class="kpi-label">Fórmula más precisa</div><div class="kpi-value" style="font-size:1rem">${esc(res.mejor.nombre)} (${num(res.mejor.error)}%)</div></div>
+        </div>`;
+        html += `<div class="resultado-final"><div class="resultado-label">Valor de Referencia</div><div class="resultado-valor">$f'(x_0) \\approx ${num(res.exacta)}$</div></div>`;
+      } else if (res.metodo === "integracion") {
+        html += `<div class="kpi-grid">
+          <div class="kpi highlight"><div class="kpi-label">Integral de referencia</div><div class="kpi-value">${num(res.valor_ref)}</div></div>
+          <div class="kpi"><div class="kpi-label">Mejor aproximación</div><div class="kpi-value">${num(res.mejor.valor)}</div></div>
+          <div class="kpi"><div class="kpi-label">Método más preciso</div><div class="kpi-value" style="font-size:1rem">${esc(res.mejor.nombre)} (${num(res.mejor.error)}%)</div></div>
+        </div>`;
+        html += `<div class="resultado-final"><div class="resultado-label">Integral de Referencia</div><div class="resultado-valor">$\\displaystyle ${res.latex_expr || ''} \\approx ${num(res.valor_ref)}$</div></div>`;
+      }
+
+      (res.avisos || []).forEach((a) => { html += `<div class="aviso">${esc(a)}</div>`; });
+      html += renderGrafica(res.grafica);
+
+      // Contenido específico por método
+      if (res.metodo === "bairstow") {
+        res.etapas.forEach((et) => {
+          const polHtml = et.latex_polinomio ? `$${et.latex_polinomio}$` : esc(et.polinomio);
+          html += `<div class="paso-a-paso"><h3>Etapa ${et.etapa} · grado ${et.grado} · ${polHtml} · factor: ${et.factor}</h3>`;
+          html += renderBloques(et.iteraciones.map((it) => ({ titulo: `Iteración ${it.iter}`, pasos: it.pasos })), false);
+          html += `<div class="aviso" style="margin-top:0.4rem">Raíces de este factor: ${et.raices.map(esc).join(" &nbsp;|&nbsp; ")}</div></div>`;
+        });
+        const colsB = ["Iter", "b₁", "b₀", "Δr", "Δs", "r", "s", "Err r (%)", "Err s (%)"];
+        const filasB = res.etapas.flatMap((et) =>
+          et.iteraciones.map((it) => [it.iter, it.b1, it.b0, it.dr, it.ds, it.r, it.s, it.err_r, it.err_s])
+        );
+        if (filasB.length) {
+          html += `<div class="resumen-tabla"><h3>Tabla resumen</h3>` + tabla(colsB, filasB) + `</div>`;
+        }
+      } else if (res.metodo === "diferenciacion") {
+        html += `<div class="bloque-tabla"><h3>Tabla de evaluación en la malla</h3>`;
+        html += tabla(["Índice", "$x_k$", "$f(x_k)$"], res.malla.map((p) => [p.etiqueta, p.xk, p.fxk]));
+        html += `</div>`;
+
+        html += `<div class="paso-a-paso"><h3>Desarrollo paso a paso</h3>` + renderBloques(res.grupos, true) + `</div>`;
+
+        const bestIdx = res.filas.findIndex((r) => r[0] === res.mejor.nombre);
+        html += `<div class="resumen-tabla"><h3>Tabla comparativa de diferenciación</h3>` +
+          tabla(res.columnas, res.filas, { bestIdx }) + `</div>`;
+      } else if (res.metodo === "integracion") {
+        html += `<div class="paso-a-paso"><h3>Desarrollo paso a paso</h3>` + renderBloques(res.secciones, true) + `</div>`;
+
+        // Tabla triangular de Romberg
+        const rt = res.romberg_tabla;
+        if (rt && rt.filas.length) {
+          const headR = ["n", ...rt.encabezados].map((c) => `<th>${esc(c)}</th>`).join("");
+          const bodyR = rt.filas.map((row, rIdx) => {
+            let tds = `<td><span class="badge">${row.n}</span></td>`;
+            for (let j = 0; j < rt.encabezados.length; j++) {
+              if (j < row.valores.length) {
+                const isFinal = (rIdx === rt.filas.length - 1 && j === row.valores.length - 1);
+                tds += `<td${isFinal ? ' class="diag-cell"' : ""}>${num(row.valores[j])}</td>`;
+              } else {
+                tds += `<td style="color:#b8b0a2;text-align:center">—</td>`;
+              }
+            }
+            return `<tr>${tds}</tr>`;
+          }).join("");
+          html += `<div class="bloque-tabla"><h3>Tabla triangular de Romberg</h3>
+            <div class="tabla-wrap"><table><thead><tr>${headR}</tr></thead><tbody>${bodyR}</tbody></table></div></div>`;
+        }
+
+        // Cuadratura Gaussiana 2 y 3 puntos
+        html += `<div class="grid-2">
+          <div class="bloque-tabla"><h3>Gauss-Legendre · 2 puntos (${num(res.gauss_2.valor)})</h3>` +
+            tabla(["Nodo", "tᵢ", "wᵢ", "xᵢ", "f(xᵢ)"], res.gauss_2.detalle.map((d, i) => [i + 1, d.t, d.w, d.x, d.fx])) +
+          `</div>
+          <div class="bloque-tabla"><h3>Gauss-Legendre · 3 puntos (${num(res.gauss_3.valor)})</h3>` +
+            tabla(["Nodo", "tᵢ", "wᵢ", "xᵢ", "f(xᵢ)"], res.gauss_3.detalle.map((d, i) => [i + 1, d.t, d.w, d.x, d.fx])) +
+          `</div>
+        </div>`;
+
+        const bestIdx = res.filas.findIndex((r) => r[0] === res.mejor.nombre);
+        html += `<div class="resumen-tabla"><h3>Tabla comparativa de integración</h3>` +
+          tabla(res.columnas, res.filas, { bestIdx }) + `</div>`;
+      } else if (res.historial) {
+        html += `<div class="paso-a-paso"><h3>Desarrollo paso a paso</h3>` +
+          renderBloques(res.historial.map((it) => ({ titulo: `Iteración ${it.iter}`, pasos: it.pasos })), false) + `</div>`;
+        html += `<div class="resumen-tabla"><h3>Tabla resumen</h3>` + tabla(res.columnas, res.filas) + `</div>`;
+      }
+
+      salida.innerHTML = html;
+
+      // Render all KaTeX math in the output
+      if (window.renderMathInElement) {
+        renderMathInElement(salida, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\[', right: '\\]', display: true},
+            {left: '\\(', right: '\\)', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function toggleIter(header) {
+      header.closest(".iteracion-bloque").classList.toggle("open");
+    }
+
+    function toggleTodos(abrir) {
+      document.querySelectorAll("#salida .iteracion-bloque").forEach((el) => {
+        el.classList.toggle("open", abrir);
+      });
+    }
+
+    async function exportarLatex(descargar) {
+      if (!ultimoResultado) return;
+      const box = document.getElementById("latex-box");
+      const code = document.getElementById("latex-code");
+      try {
+        const r = await fetch("/api/exportar_latex", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ resultado: ultimoResultado }),
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || "No se pudo generar LaTeX");
+        code.textContent = j.latex;
+        if (descargar) {
+          const blob = new Blob([j.latex], { type: "application/x-tex;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = j.filename || "reporte.tex";
+          a.click();
+          URL.revokeObjectURL(url);
+        } else {
+          box.classList.toggle("visible");
+        }
+      } catch (e) {
+        alert("Error al generar LaTeX: " + e.message);
+      }
+    }
+
+    async function copiarLatex() {
+      const texto = document.getElementById("latex-code").textContent;
+      if (!texto) return;
+      await navigator.clipboard.writeText(texto);
+    }
+
+    async function enviar(metodo, form) {
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.metodo = metodo;
+      salida.innerHTML = "<p class='meta'>Calculando…</p>";
+      try {
+        const r = await fetch("/api/calcular", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || "Error al calcular");
+        pintar(j.resultado);
+      } catch (e) {
+        salida.innerHTML = `<div class="error">${esc(e.message)}</div>`;
+      }
+    }
+
+    ["punto_fijo", "newton", "bairstow", "diferenciacion", "integracion"].forEach((metodo) => {
+      document.getElementById("form-" + metodo).addEventListener("submit", (e) => {
+        e.preventDefault();
+        enviar(metodo, e.target);
+      });
+    });
+  </script>
+</body>
+</html>
